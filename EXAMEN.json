@@ -1,0 +1,5283 @@
+{
+  "name": "trabajon8n",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [
+        -5648,
+        1584
+      ],
+      "id": "33460147-dce8-41cf-b8a6-fb05c1fcf082",
+      "webhookId": "2b54e487-fe60-42fb-b1d8-b0d5c2a5518d",
+      "credentials": {
+        "telegramApi": {
+          "id": "G5o8Pix8UkyXcmJN",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "msg",
+              "value": "={{$node[\"Telegram Trigger\"].json[\"message\"][\"text\"].toString()}}"
+            },
+            {
+              "name": "telegram_user",
+              "value": "={{$node[\"Telegram Trigger\"].json[\"message\"][\"from\"][\"id\"].toString()}}"
+            },
+            {
+              "name": "pantalla_actual",
+              "value": "={{ $node[\"Telegram Trigger\"].json[\"message\"][\"text\"] == '/start' ? ($node[\"Check User Profile\"].json[\"nombre\"] ? 'INICIO' : 'NO_REGISTRADO') : ($node[\"Check Session\"].json[\"pantalla_actual\"] ? $node[\"Check Session\"].json[\"pantalla_actual\"] : ($node[\"Check User Profile\"].json[\"nombre\"] ? 'INICIO' : 'NO_REGISTRADO')) }}"
+            },
+            {
+              "name": "datos_previos_str",
+              "value": "={{ $node[\"Check Session\"].json[\"datos_parciales\"] || '{}' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Init Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4976,
+        1584
+      ],
+      "id": "915eaef3-6d47-4ef2-9946-01143ad131e9"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"pantalla_actual\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "NO_REGISTRADO",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "REGISTRO_NOMBRE",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "INICIO",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "MENU_PRINCIPAL",
+              "output": "={{ 3 }}"
+            }
+          ]
+        }
+      },
+      "name": "Master Router",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        -2624
+      ],
+      "id": "2d21882b-155b-45ab-8fd8-886fc140a612"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "REGISTRO_NOMBRE"
+            },
+            {
+              "name": "response_text",
+              "value": "¡Hola! 👋 Veo que eres nuevo.\nPara empezar a Usar tu agenda Empecemos con:\n\n¿Cuál es tu nombre?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "P0: New User",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -2688
+      ],
+      "id": "2247b05e-f60e-4e4d-a7d9-9381647f573e"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{$node[\"Init Variables\"].json[\"msg\"] == \"9\" ? \"NO_REGISTRADO\" : \"MENU_PRINCIPAL\"}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$node[\"Init Variables\"].json[\"msg\"] == \"9\" ? \"Listo 👍 Cancelé el registro. Escribe /start para comenzar cuando quieras.\" : \"¡Registrado! ✅\\n\\nMenú principal:\\n0. Ayuda\\n1. Agenda\\n2. Registro\\n3. Recordatorios\\n4. Hábitos\\n5. Listas\\n6. Informes\\n7. Configuración\\n8. Administrador\"}}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{$node[\"Init Variables\"].json[\"msg\"] == \"9\" ? \"{}\" : JSON.stringify({ \"nombre_user\": $node[\"Init Variables\"].json[\"msg\"] })}}"
+            },
+            {
+              "name": "action_flag",
+              "value": "={{$node[\"Init Variables\"].json[\"msg\"] == \"9\" ? \"\" : \"SAVE_USER\"}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "P0: Save User",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        -1536
+      ],
+      "id": "c0c1c56b-c3b4-4b97-a8d9-c7715ae331e7"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "Hola, soy AgendaBot 👋 \nEstoy aquí para ayudarte a organizar tus citas, tareas y recordatorios de forma sencilla y sin complicaciones.  \nPuedes escribirme en cualquier momento. Para avanzar, solo tienes que escribir el número de la opción que quieras usar.  \n\nMenú principal: \n0. Ayuda \n1. Agenda (citas) \n2. Tareas \n3. Recordatorios \n4. Hábitos \n5. Listas \n6. Reportes \n7. Configuración\n8. Administrador  \n\nTip rápido: escribe solo el número (por ejemplo: 1) y presiona enviar."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "P1: Inicio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -2496
+      ],
+      "id": "3bbed6c3-c325-4a38-8599-7dd5004d2819"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "0",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "1",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "2",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "3",
+              "output": "={{ 3 }}"
+            }
+          ]
+        }
+      },
+      "name": "Switch: Menu P.",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        -2240
+      ],
+      "id": "054709f9-3d6a-4559-8f09-044601d5672e"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_AGENDA"
+            },
+            {
+              "name": "response_text",
+              "value": "🗓️ Perfecto, vamos con tu agenda.\n\n¿Qué deseas hacer?\n\n1. Agendar una nueva cita\n2. Consultar tu agenda\n3. Reprogramar una cita\n4. Cancelar una cita\n5. Marcar una cita como completada\n9. Volver al menú principal"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Agenda",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -2640,
+        -2304
+      ],
+      "id": "e63ee40d-88cb-46ce-b5f3-c3c8b922f023"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_TAREAS"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto, vamos con tu Tareas.\n\n¿Qué deseas hacer?\n\n1. Crear una nueva tarea\n2. Consultar tus tareas\n3. Actualizar una tarea\n4. Borrar una tarea\n5. Marcar una tarea como completada\n9. Volver al menú principal"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Tareas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -2112
+      ],
+      "id": "941dfa39-f7f1-4acd-bf98-4f6881a3f135"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_HABITOS"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto, vamos con tus hábitos.\n\n¿Qué deseas hacer?\n\n1. Crear un nuevo hábito\n2. Consultar tus hábitos\n3. Marcar un hábito como completado\n9. Volver al menú principal\n\nSugerencia: si estás empezando, te recomiendo la opción 2 (Consultar)."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Habitos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -1920
+      ],
+      "id": "b4c7a38b-320b-49ad-8a1b-0fe90b19a6c5"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_LISTAS"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto, vamos con tus listas.\n\n¿Qué deseas hacer?\n\n1. Crear una nueva lista\n2. Consultar tus listas\n3. Agregar un artículo a una lista\n4. Marcar un artículo como completado\n9. Volver al menú principal\n\nSugerencia: te recomiendo la opción 1 (Crear lista)."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Listas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -1728
+      ],
+      "id": "84856f18-f4f0-4c48-81d3-6eb291ed9c66"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_GENERICO"
+            },
+            {
+              "name": "response_text",
+              "value": "🚧 Sección en construcción\nPresiona 9 para volver."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Otros",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        8864
+      ],
+      "id": "e26c0336-f810-4c55-920c-ce15bff17825"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "CITA_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Empecemos a crear tu cita.\n\nPaso 1 de 6\n¿Cuál es la fecha de la cita?\n\nFormato: YYYY-MM-DD\nEjemplo: 2025-12-20\n\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Start Cita",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        -1056
+      ],
+      "id": "9dd0a18c-0c98-4155-aa25-36fa2ff32582"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "Volviendo al menú..."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Global Volver",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        -1248
+      ],
+      "id": "2b22387f-e11f-4287-820f-3054d4763e5b"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_AGENDA' : 'CITA_PASO_2' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9'\n  ? `🗓️ Perfecto, vamos con tu agenda.\n\n¿Qué deseas hacer?\n\n1. Agendar una nueva cita\n2. Consultar tu agenda\n3. Reprogramar una cita\n4. Cancelar una cita\n5. Marcar una cita como completada\n9. Volver al menú principal`\n  : `Paso 2 de 6\n\n¿A qué hora será la cita?\n\nFormato 24 horas (HH:MM)\nEjemplo: 14:30\n\n9. Cancelar`\n}}\n"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { fecha: $node[\"Init Variables\"].json.msg })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Fecha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        3152
+      ],
+      "id": "215880e5-0fa5-427d-93fe-c1839e9822b0"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "CITA_PASO_3"
+            },
+            {
+              "name": "response_text",
+              "value": "Paso 3 de 6\n\n¿A nombre de quién es la cita?\n\nEscribe el nombre completo.\n\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"hora\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Hora",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        3728
+      ],
+      "id": "e2c87ef5-68b5-43b7-a0f8-abe84668c08e"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "CITA_PASO_4"
+            },
+            {
+              "name": "response_text",
+              "value": "Paso 4 de 6\n\nCuéntame brevemente el motivo de la cita.\n\nEjemplo: Asesoría técnica\n\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"nombre\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        3920
+      ],
+      "id": "dc2beab3-91db-4278-8d9e-56c0cee5e98a"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json[\"msg\"] == '2' ? 'CITA_PASO_1' : 'MENU_PRINCIPAL' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json[\"msg\"] == '1' ? 'Guardado ✅' : ($node[\"Init Variables\"].json[\"msg\"] == '2' ? 'Ok, editemos. ¿Qué fecha deseas para la cita? (YYYY-MM-DD)' : 'Cancelado') }}"
+            },
+            {
+              "name": "action_flag",
+              "value": "={{ $node[\"Init Variables\"].json[\"msg\"] == '1' ? 'SAVE_CITA' : 'NONE' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{$node[\"Init Variables\"].json[\"datos_previos_str\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Fin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        4064
+      ],
+      "id": "1d087eff-3f14-4bc0-a7de-8a926bc54683"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "2",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Tareas",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        -944
+      ],
+      "id": "fabee691-c27c-4c87-a375-c99e1a9e1610"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "TAREA_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Nueva Tarea: Titulo?"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Start Tarea",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -864
+      ],
+      "id": "9f2ac7c1-fa29-4ba1-a813-0e6e5baa4926"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "TAREA_PASO_2"
+            },
+            {
+              "name": "response_text",
+              "value": "Prioridad? (Alta/Media)"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"titulo\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Tarea: Titulo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        4784
+      ],
+      "id": "f87e7150-a4ec-4602-a213-369bb7804246"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "TAREA_PASO_3"
+            },
+            {
+              "name": "response_text",
+              "value": "Fecha? (YYYY-MM-DD)"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"prioridad\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Tarea: Prioridad",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        4592
+      ],
+      "id": "496d59ee-550d-4c89-8bc3-7cb1cbcfe990"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "Tarea Guardada ✅"
+            },
+            {
+              "name": "action_flag",
+              "value": "SAVE_TAREA"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"fecha_objetivo\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Tarea: Fin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        7088
+      ],
+      "id": "a974eaf8-a894-4db4-a9f3-407fbb7a6989"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "2",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "3",
+              "output": "={{ 3 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Habitos",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        -352
+      ],
+      "id": "7e13e788-d54d-4b41-87f3-7606c8faa853"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "HABITO_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Nuevo Hábito: Nombre?"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Start Habito",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -304
+      ],
+      "id": "7a0597fd-e78f-4882-be93-4c62d168d58a"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "HABITO_PASO_2"
+            },
+            {
+              "name": "response_text",
+              "value": "Frecuencia? (Diaria/Semanal)"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"nombre\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Hab: Nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        9440
+      ],
+      "id": "21bf0ce3-26c9-4df4-aef0-7c423b56711c"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "HABITO_PASO_3"
+            },
+            {
+              "name": "response_text",
+              "value": "Hora? (HH:MM)"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"frecuencia\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Hab: Freq",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        9056
+      ],
+      "id": "9d01bebd-9cb8-49f2-923b-e3860e79f67c"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "Hábito Guardado ✅"
+            },
+            {
+              "name": "action_flag",
+              "value": "SAVE_HABITO"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"hora_recordatorio\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Hab: Fin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        7424
+      ],
+      "id": "b03cf245-cc87-4537-b3e5-c700fc882503"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "2",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "4",
+              "output": "={{ 3 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Listas",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        192
+      ],
+      "id": "025c6372-b7fa-49ce-9ec7-32a7e94513e8"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "LISTA_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Nueva Lista: Nombre?"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Start Lista",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        272
+      ],
+      "id": "23ec05f5-5477-4564-aa40-aff7036c7f21"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "LISTA_PASO_2"
+            },
+            {
+              "name": "response_text",
+              "value": "Tipo?"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"nombre_lista\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Lista: Nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        9248
+      ],
+      "id": "58858641-122e-4d49-82c1-514c20bbc1f5"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "Lista Creada ✅"
+            },
+            {
+              "name": "action_flag",
+              "value": "SAVE_LISTA"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"tipo\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Lista: Fin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        7712
+      ],
+      "id": "981d8a0f-6a65-433f-adc2-9680033cf154"
+    },
+    {
+      "parameters": {},
+      "name": "Merge Updates",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        -2400,
+        592
+      ],
+      "id": "1d44831a-40b9-4d24-b8d5-d8c4ed2c6909"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "telegram_user",
+              "value": "={{ $node[\"Init Variables\"].json[\"telegram_user\"] }}"
+            },
+            {
+              "name": "pantalla_actual",
+              "value": "={{ $json[\"next_pantalla\"] }}"
+            },
+            {
+              "name": "paso_actual",
+              "value": "={{ $json[\"next_paso\"] || $json[\"next_pantalla\"] }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $json[\"datos_parciales\"] || '{}' }}"
+            },
+            {
+              "name": "marca_tiempo",
+              "value": "={{ $now }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Format Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -2224,
+        608
+      ],
+      "id": "0203b2f3-de1b-45d3-af06-135d497f772c"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "upsert",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "SESSIONS!A:G",
+        "key": "telegram_user",
+        "options": {}
+      },
+      "name": "Update Session",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -2000,
+        608
+      ],
+      "id": "347c6be1-78d5-4e67-b3a0-bc371ad695fb",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Init Variables\"].json[\"telegram_user\"] }}",
+        "text": "={{ $json[\"response_text\"] }}",
+        "additionalFields": {}
+      },
+      "name": "Telegram Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        -1776,
+        608
+      ],
+      "id": "e79f9f4e-7668-4887-8f09-aab75e4100f7",
+      "webhookId": "7f684f5d-ea32-4199-84ae-d1a8dda734ea",
+      "credentials": {
+        "telegramApi": {
+          "id": "G5o8Pix8UkyXcmJN",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"pantalla_actual\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "MENU_AGENDA",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "MENU_TAREAS",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "MENU_HABITOS",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "MENU_LISTAS",
+              "output": "={{ 3 }}"
+            }
+          ]
+        }
+      },
+      "name": "Master Router1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        -896
+      ],
+      "id": "89cccf89-ecad-4acf-9545-9f9977186ca9"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"pantalla_actual\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "CITA_PASO_1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "CITA_PASO_2",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "CITA_PASO_3",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "CITA_PASO_4",
+              "output": "={{ 3 }}"
+            },
+            {
+              "value2": "CITA_PASO_5",
+              "output": "={{ 4 }}"
+            },
+            {
+              "value2": "CITA_PASO_6",
+              "output": "={{ 5 }}"
+            }
+          ]
+        }
+      },
+      "name": "Master Router2",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        3264
+      ],
+      "id": "5eee974b-2cb1-4f86-86b9-3b2f6566758d"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"pantalla_actual\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "TAREA_PASO_1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "TAREA_PASO_2",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "6",
+              "output": "={{ 3 }}"
+            }
+          ]
+        }
+      },
+      "name": "Master Router3",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4752,
+        4192
+      ],
+      "id": "2d5c42da-fa3b-4a0a-8e94-032d449d21ea"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "telegram_user",
+              "value": "={{ $node[\"Init Variables\"].json[\"telegram_user\"] }}"
+            },
+            {
+              "name": "nombre",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"])[\"nombre_user\"] }}"
+            },
+            {
+              "name": "rol",
+              "value": "user"
+            },
+            {
+              "name": "permitido",
+              "value": "TRUE"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json[\"next_pantalla\"]}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json[\"response_text\"]}}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "name": "Map: User",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -1536
+      ],
+      "id": "6b1c4e5e-6fb8-41f7-8530-6b127561bae0"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "USERS!A:D",
+        "options": {}
+      },
+      "name": "Save User",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3632,
+        2848
+      ],
+      "id": "f4ef5c89-d299-4a84-9d80-5a2ba80b07c6",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "id_cita",
+              "value": "={{ 'C-' + Math.floor(Math.random()*1000) }}"
+            },
+            {
+              "name": "fecha",
+              "value": "={{JSON.parse($json.datos_parciales).fecha}}"
+            },
+            {
+              "name": "hora",
+              "value": "={{JSON.parse($json.datos_parciales).hora}}"
+            },
+            {
+              "name": "nombre",
+              "value": "={{JSON.parse($json.datos_parciales).nombre}}"
+            },
+            {
+              "name": "motivo",
+              "value": "={{JSON.parse($json.datos_parciales).motivo}}"
+            },
+            {
+              "name": "canal",
+              "value": "={{JSON.parse($json.datos_parciales).canal}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json[\"response_text\"]}}"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json[\"next_pantalla\"]}}"
+            },
+            {
+              "name": "estado",
+              "value": "PENDIENTE"
+            },
+            {
+              "name": "creado_por",
+              "value": "={{ $('Telegram Trigger').item.json.message.from.username }}"
+            },
+            {
+              "name": "timestamp_creacion",
+              "value": "={{ $now }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map: Cita",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        4208
+      ],
+      "id": "e959ee23-aea5-494a-8618-e0d41be9b6d7"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "CITAS!A:I",
+        "options": {}
+      },
+      "name": "Save Cita",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        4208
+      ],
+      "id": "9bc28873-a50f-4597-a7b5-65f868c3ce87",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qQVZFxRhISV4ohMf",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "id_tarea",
+              "value": "={{ 'T-' + Math.floor(Math.random()*1000) }}"
+            },
+            {
+              "name": "titulo",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).titulo }}"
+            },
+            {
+              "name": "prioridad",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).prioridad }}"
+            },
+            {
+              "name": "fecha_objetivo",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).fecha_objetivo }}"
+            },
+            {
+              "name": "creado_por",
+              "value": "={{ $node[\"Init Variables\"].json[\"telegram_user\"] }}"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json[\"next_pantalla\"]}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json[\"response_text\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map: Tarea",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        7184
+      ],
+      "id": "2c3f0b08-f447-4798-9e1b-75d1da84f80f"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "TAREAS!A:G",
+        "options": {}
+      },
+      "name": "Save Tarea",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3632,
+        7328
+      ],
+      "id": "618851ba-92fb-4d59-b818-be2ee54c079d",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "id_habito",
+              "value": "={{ 'H-' + Math.floor(Math.random()*1000) }}"
+            },
+            {
+              "name": "nombre",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).nombre }}"
+            },
+            {
+              "name": "frecuencia",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).frecuencia }}"
+            },
+            {
+              "name": "hora_recordatorio",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).hora_recordatorio }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json[\"response_text\"]}}"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json[\"next_pantalla\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map: Habito",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        7520
+      ],
+      "id": "14189b48-a1f2-42a2-8902-7f41fbdee939"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "HÁBITOS!A:F",
+        "options": {}
+      },
+      "name": "Save Habito",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3632,
+        7664
+      ],
+      "id": "26e0416e-ef11-4097-8233-fb73981d64b5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "id_lista",
+              "value": "={{ 'L-' + Math.floor(Math.random()*1000) }}"
+            },
+            {
+              "name": "nombre_lista",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).nombre_lista }}"
+            },
+            {
+              "name": "tipo",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).tipo }}"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json[\"next_pantalla\"]}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json[\"response_text\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map: Lista",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        7712
+      ],
+      "id": "88e91f37-e343-4982-92f6-dda67d0cdd6f"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "LISTAS!A:D",
+        "options": {}
+      },
+      "name": "Save Lista",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3632,
+        7872
+      ],
+      "id": "9d6aab54-7553-42f9-afd1-395958a16e1a",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b2fbc98b-b518-4097-9b4a-9f35105e939b",
+              "leftValue": "={{$json[\"action_flag\"]}}",
+              "rightValue": "SAVE_CITA",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        4064
+      ],
+      "id": "d01a4837-cfe2-4d1d-bb65-f71a4538ecdd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "CITA_PASO_6"
+            },
+            {
+              "name": "response_text",
+              "value": "\n¿Qué deseas hacer?\n1. Confirmar y guardar\n2. Editar información\n3. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"canal\": ($node[\"Init Variables\"].json[\"msg\"] == '1' ? 'Presencial' : $node[\"Init Variables\"].json[\"msg\"] == '2' ? 'Virtual' : $node[\"Init Variables\"].json[\"msg\"] == '3' ? 'Llamada' : $node[\"Init Variables\"].json[\"msg\"]) })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Confirmacion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        4400
+      ],
+      "id": "d654541d-be7e-4574-bc3b-d4f993a93905"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "CITA_PASO_5"
+            },
+            {
+              "name": "response_text",
+              "value": "Paso 5 de 6\n\n¿Cómo será la atención?\n\n1. Presencial\n2. Virtual\n3. Llamada\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json[\"datos_previos_str\"]), { \"motivo\": $node[\"Init Variables\"].json[\"msg\"] })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Motivo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        3536
+      ],
+      "id": "274944e2-6ada-405c-8ff5-67969cfc5fef"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "330d5917-8004-4e5f-8d77-d004fa625b01",
+              "leftValue": "={{ (() => {\n  const zone = 'America/Bogota';\n  const raw0 = (($json.msg ?? '') + '').trim();\n  if (!raw0) return false;\n  if (raw0 === '9') return false;\n\n  // Accept YYYY-MM-DD and also YYYY-M-D (we normalize to zero-padded)\n  const m = raw0.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);\n  if (!m) return false;\n\n  const y = Number(m[1]);\n  const mo = Number(m[2]);\n  const d = Number(m[3]);\n  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;\n\n  const raw = `${m[1]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;\n  const today = $now.setZone(zone).toFormat('yyyy-LL-dd');\n\n  // Lexicographic compare works for ISO dates\n  return raw >= today;\n})() }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "55168fdd-2358-4174-b856-d7ddf8ad23aa",
+              "leftValue": "={{ (()=>{ \n          const msg = ($json.msg || \"\").toString().trim();\n          if (msg === '9') return 'CANCELAR';\n          if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(msg)) return 'FORMATO_INVALIDO';\n          \n          const fechaUsuario = new Date(msg + 'T00:00:00');\n          const hoy = new Date();\n          hoy.setHours(0, 0, 0, 0);\n\n          return (fechaUsuario >= hoy) ? 'FECHA_VALIDA' : 'FECHA_PASADA';\n        })() }}",
+              "rightValue": "FECHA_PASADA",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": "=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        3152
+      ],
+      "id": "2431fc1c-5b93-479f-892e-51f435fb5bbf",
+      "name": "FechaInvalida"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_AGENDA' : 'CITA_PASO_1' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ (() => {\n  const zone = 'America/Bogota';\n  const raw = (($json.msg ?? $node[\"Init Variables\"].json.msg) || '').trim();\n  const today = $now.setZone(zone).toFormat('yyyy-LL-dd');\n\n  if (raw === '9') {\n    return `Cancelado ✅\\n\\nVolviendo a Agenda...`;\n  }\n\n  return `Ups, esa fecha no es válida o ya pasó.\\n\\nHoy es: ${today}\\nFormato: YYYY-MM-DD (ej: ${today})\\n\\nVuelve a escribir la fecha.\\n9. Cancelar`;\n})() }}\n"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.datos_previos_str || '{}' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Cita: Fecha confirmacion",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        3344
+      ],
+      "id": "e3155a15-2670-4b8c-aec2-1e5ab6b02438"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "eedaac33-5c37-4350-9494-8842326c97a1",
+              "leftValue": "={{$json[\"action_flag\"]}}",
+              "rightValue": "SAVE_TAREA",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        7088
+      ],
+      "id": "580bbda9-b261-4361-bc92-d99765ca5342",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "669ce903-f2f7-4c0c-9117-e327f7059fd0",
+              "leftValue": "={{$json[\"action_flag\"]}}",
+              "rightValue": "SAVE_HABITO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        7424
+      ],
+      "id": "14cc001a-d5f4-4e49-b4d4-7a8a460275ec",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e4809656-c6fb-4348-a34a-b7ae0560280b",
+              "leftValue": "={{$json[\"action_flag\"]}}",
+              "rightValue": "SAVE_LISTA",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        7712
+      ],
+      "id": "e3683bf6-8b88-4c38-92ef-d2497b7b4a30",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c77ebef4-b1ba-427d-86a0-caa1807b0a50",
+              "leftValue": "={{$json[\"action_flag\"]}}",
+              "rightValue": "SAVE_USER",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        -1536
+      ],
+      "id": "82e64b3a-0507-49a5-bb8a-f5a9b5de9733",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "lookup",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "USERS!A:D",
+        "lookupColumn": "telegram_user",
+        "lookupValue": "={{ $node[\"Telegram Trigger\"].json[\"message\"][\"from\"][\"id\"].toString() }}",
+        "options": {}
+      },
+      "name": "Check User Profile",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -5200,
+        1584
+      ],
+      "id": "56764819-eaa4-44f4-909d-a85a3a731014",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "lookup",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "SESSIONS!A:G",
+        "lookupColumn": "telegram_user",
+        "lookupValue": "={{ $node[\"Telegram Trigger\"].json[\"message\"][\"from\"][\"id\"].toString() }}",
+        "options": {}
+      },
+      "name": "Check Session",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -5424,
+        1584
+      ],
+      "id": "43f92ad8-bf85-4d76-ba09-ea4a0e296271",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "0",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "3",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "6",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "7",
+              "output": "={{ 3 }}"
+            },
+            {
+              "value2": "8",
+              "output": "={{ 4 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Main Otros",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        8032
+      ],
+      "id": "6e220ad0-77e1-42ee-9f35-fc6c0cdd629b"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "📌 *Ayuda rápida*\n\n• Escribe *solo el número* de la opción del menú.\n• En cualquier paso puedes escribir *9* para volver/cancelar.\n\nMenú principal:\n0. Ayuda\n1. Agenda (citas)\n2. Tareas\n3. Recordatorios\n4. Hábitos\n5. Listas\n6. Informes\n7. Configuración\n8. Administrador"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "P: Ayuda",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        7904
+      ],
+      "id": "0b425ebf-c758-4494-8f38-302847b48896"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_RECORDATORIOS"
+            },
+            {
+              "name": "response_text",
+              "value": "⏰ *Recordatorios*\n\n¿Qué deseas hacer?\n\n1. Crear un recordatorio\n2. Consultar recordatorios\n9. Volver al menú principal"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Recordatorios",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        8112
+      ],
+      "id": "c385ba7d-24d1-4344-8472-363057492ec6"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_REPORTES"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto, vamos con tus reportes.\n\n¿Qué deseas hacer?\n\n1. Productividad por usuario (reporte completo)  \n2. Reporte semanal\n3. Productividad (tareas)\n4. Hábitos (cumplimiento)\n5. Agenda (estado de citas)\n6. Reporte diario\n9. Volver al menú principal\n\nSugerencia: te recomiendo la opción 1 (Resumen de hoy)."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Reportes",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3840,
+        8304
+      ],
+      "id": "45f0b713-d06e-45a9-b1bf-cb0e42f8c5bd"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_CONFIG"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto, vamos con tu configuración.\n\n¿Qué deseas hacer?\n\n1. Cambiar zona horaria\n2. Cambiar tu nombre\n9. Volver al menú principal\n\nSugerencia: si todo está bien, vuelve con 9."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        8480
+      ],
+      "id": "1cb5a094-f586-4c7e-acaf-8a45e1511a06"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_ADMIN"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto, entraste al administrador.\n\n¿Qué deseas hacer?\n\n1. Ver usuarios\n2. Permitir/Bloquear usuario\n9. Volver al menú principal\n\nSugerencia: te recomiendo la opción 1 (Ver usuarios)."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Ir a Admin",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        8672
+      ],
+      "id": "e8f7b421-ba36-4d8f-9b16-a24bda795e95"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{$json.pantalla_actual}}"
+            },
+            {
+              "name": "response_text",
+              "value": "Ups 😅 Esa opción no es válida aquí. Por favor escribe uno de los números del menú actual.\n\nTip: si quieres volver, escribe 9."
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{$json.datos_parciales || '{}'}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "P: Opción inválida",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        -480
+      ],
+      "id": "8c0b2b50-b544-472c-a54a-defe3f6a0979"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"pantalla_actual\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "MENU_RECORDATORIOS",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "REC_PASO_1",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "REC_PASO_2",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "REC_PASO_3",
+              "output": "={{ 3 }}"
+            }
+          ]
+        }
+      },
+      "name": "Master Router4",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        1120
+      ],
+      "id": "6fc22f3e-e07f-4adf-b266-558d0753cb89"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "2",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 2 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Recordatorios",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        768
+      ],
+      "id": "777c17ed-2f72-4254-9f17-b381376bed2f"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "REC_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Vamos a crear tu recordatorio.\n\nPaso 1 de 4\n¿Cuál es la *fecha*?\nFormato: YYYY-MM-DD\nEj: 2026-01-25\n\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Start Recordatorio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        848
+      ],
+      "id": "615d74e4-5b86-4026-abb1-ecec176f2e93"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_RECORDATORIOS' : 'REC_PASO_2' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'Cancelado ✅\\n\\n⏰ Recordatorios\\n\\n1. Crear un recordatorio\\n2. Consultar recordatorios\\n9. Volver al menú principal' : 'Paso 2 de 4\\n¿A qué *hora* te lo recuerdo?\\nFormato 24h HH:MM (ej: 14:30)\\n\\n9. Cancelar' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { fecha: $node[\"Init Variables\"].json.msg })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rec: Fecha",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        1232
+      ],
+      "id": "fb77bfbc-7d0a-4575-9cbc-6199dbac358e"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f18fb200-6997-4ec6-84ea-7fffbc343b3f",
+              "leftValue": "={{ (() => {\n  const zone = 'America/Bogota';\n  const raw0 = (($node['Init Variables'].json.msg ?? '') + '').trim();\n  if (!raw0) return false;\n  if (raw0 === '9') return true; // allow cancel handled downstream\n  const m = raw0.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/);\n  if (!m) return false;\n  const y = Number(m[1]);\n  const mo = Number(m[2]);\n  const d = Number(m[3]);\n  if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;\n  const raw = `${m[1]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;\n  const today = $now.setZone(zone).toFormat('yyyy-LL-dd');\n  return raw >= today;\n})() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        1232
+      ],
+      "id": "9e4a4a70-8425-4229-b5d4-ad778a6839b5",
+      "name": "If: Rec Fecha válida"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "REC_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Esa fecha no es válida 😅\n\nUsa el formato YYYY-MM-DD y que no sea una fecha pasada.\nEj: 2026-01-25\n\nVuelve a escribir la fecha.\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.datos_previos_str || '{}' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rec: Fecha inválida",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        1424
+      ],
+      "id": "c1712458-797f-421b-a666-18c4b3091025"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_RECORDATORIOS' : 'REC_PASO_3' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'Cancelado ✅\\n\\n⏰ Recordatorios\\n\\n1. Crear un recordatorio\\n2. Consultar recordatorios\\n9. Volver al menú principal' : 'Paso 3 de 4\\n¿Qué *nombre* le damos al recordatorio?\\nEj: Pagar arriendo\\n\\n9. Cancelar' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { hora: $node[\"Init Variables\"].json.msg })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rec: Hora",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        1616
+      ],
+      "id": "54924c60-2a7d-432b-8f42-893a79d0b6ea"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8c858e3b-d384-4463-9c47-d1f2d4986daa",
+              "leftValue": "={{ (() => { const msg = ($node[\"Init Variables\"].json.msg || '').toString().trim(); if(msg==='9') return true; return /^([01]\\d|2[0-3]):[0-5]\\d$/.test(msg); })() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4080,
+        1616
+      ],
+      "id": "a5fdcea2-23f4-483e-bea4-83762ea8b84b",
+      "name": "If: Rec Hora válida"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "REC_PASO_2"
+            },
+            {
+              "name": "response_text",
+              "value": "Esa hora no parece válida 😅\n\nUsa formato 24h HH:MM.\nEj: 07:30 o 19:45\n\nVuelve a escribir la hora.\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.datos_previos_str || '{}' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rec: Hora inválida",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        1808
+      ],
+      "id": "3155ee32-197b-4c57-b7ba-d2060a56b8e3"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_RECORDATORIOS' : 'REC_PASO_4' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ (() => {\n  const msg = ($node[\"Init Variables\"].json.msg || '').toString().trim();\n  if (msg === '9') {\n    return 'Cancelado ✅\\n\\n⏰ Recordatorios\\n\\n1. Crear un recordatorio\\n2. Consultar recordatorios\\n9. Volver al menú principal';\n  }\n  const data = Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { nombre: msg });\n  return `Confirmemos ✅\\n\\n📅 Fecha: ${data.fecha}\\n⏰ Hora: ${data.hora}\\n🔔 Recordatorio: ${data.nombre}\\n\\n1. Guardar\\n2. Cancelar`;\n})() }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { nombre: $node[\"Init Variables\"].json.msg })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rec: Nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        2000
+      ],
+      "id": "868833d2-d4f0-4114-9a1c-f9f0f483e65d"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '1' ? 'Recordatorio guardado ✅\\n\\nMenú principal:\\n0. Ayuda\\n1. Agenda (citas)\\n2. Tareas\\n3. Recordatorios\\n4. Hábitos\\n5. Listas\\n6. Informes\\n7. Configuración\\n8. Administrador' : 'Cancelado ✅\\n\\nMenú principal:\\n0. Ayuda\\n1. Agenda (citas)\\n2. Tareas\\n3. Recordatorios\\n4. Hábitos\\n5. Listas\\n6. Informes\\n7. Configuración\\n8. Administrador' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.datos_previos_str || '{}' }}"
+            },
+            {
+              "name": "action_flag",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '1' ? 'SAVE_RECORDATORIO' : 'NONE' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Rec: Confirmación",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        6544
+      ],
+      "id": "54f78581-5944-4e10-9fa7-a3f2d1db60d7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3f8fca13-1aee-421d-90bb-ff6200292bf3",
+              "leftValue": "={{$json[\"action_flag\"]}}",
+              "rightValue": "SAVE_RECORDATORIO",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        6544
+      ],
+      "id": "2ba96da3-93a4-4239-8cc9-a4a1db970be1",
+      "name": "If: Save Recordatorio"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "id_cita",
+              "value": "={{ 'R-' + Math.floor(Math.random()*100000) }}"
+            },
+            {
+              "name": "fecha",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).fecha }}"
+            },
+            {
+              "name": "hora",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).hora }}"
+            },
+            {
+              "name": "nombre",
+              "value": "={{ JSON.parse($json[\"datos_parciales\"]).nombre }}"
+            },
+            {
+              "name": "motivo",
+              "value": "Recordatorio"
+            },
+            {
+              "name": "canal",
+              "value": "Telegram"
+            },
+            {
+              "name": "estado",
+              "value": "PENDIENTE"
+            },
+            {
+              "name": "creado_por",
+              "value": "={{ $node[\"Init Variables\"].json.telegram_user }}"
+            },
+            {
+              "name": "timestamp_creacion",
+              "value": "={{ $now }}"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json.next_pantalla}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json.response_text}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map: Recordatorio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        6656
+      ],
+      "id": "24143c24-16f9-4024-b374-450a08a1e80e"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "CITAS!A:I",
+        "options": {}
+      },
+      "name": "GS: Get Citas (Recordatorios)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4064,
+        1056
+      ],
+      "id": "f9e8412b-c64c-4a4a-912c-63d2027d46a9",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst user = $node[\"Init Variables\"].json.telegram_user;\nconst rows = items.map(i => i.json);\nconst today = new Date(); today.setHours(0,0,0,0);\n\nconst recs = rows.filter(r => (r.motivo === 'Recordatorio' || r.motivo === 'RECORDATORIO') && (r.creado_por == user || r.creado_por == (user+''))\n).filter(r => {\n  if (!r.fecha) return true;\n  const dt = new Date(r.fecha + 'T00:00:00');\n  return dt >= today;\n}).sort((a,b)=> (a.fecha||'').localeCompare(b.fecha||'') || (a.hora||'').localeCompare(b.hora||''));\n\nlet text = '⏰ *Tus recordatorios*\\n\\n';\nif (recs.length === 0) {\n  text += 'No encontré recordatorios pendientes.\\n\\n';\n} else {\n  recs.slice(0,10).forEach((r,idx)=>{\n    text += `${idx+1}. ${r.fecha || '?'} ${r.hora || ''} — ${r.nombre || '(sin nombre)'}\\n`;\n  });\n  if (recs.length > 10) text += `\\n...y ${recs.length-10} más.\\n`;\n  text += '\\n';\n}\ntext += '⏰ Recordatorios\\n\\n1. Crear un recordatorio\\n2. Consultar recordatorios\\n9. Volver al menú principal';\nreturn [{json:{next_pantalla:'MENU_RECORDATORIOS', response_text:text, datos_parciales:'{}'}}];\n"
+      },
+      "name": "Fn: Formatear Recordatorios",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        1040
+      ],
+      "id": "48ad3af8-c7ec-405c-b6b0-4a0f457159bd"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "TAREAS!A:G",
+        "options": {}
+      },
+      "name": "GS: Get Tareas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        -672
+      ],
+      "id": "ac6aa51c-2a97-4db8-90af-906fb388d8fb",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst user = $node[\"Init Variables\"].json.telegram_user;\nconst rows = items.map(i => i.json);\n\n// Some sheets may store creado_por as telegram_user; filter when possible\nconst my = rows.filter(r => (r.creado_por == user || r.creado_por == (user+'')) );\n\nmy.sort((a,b)=> (a.fecha_objetivo||'').localeCompare(b.fecha_objetivo||''));\n\nlet text = '✅ *Tus tareas*\\n\\n';\nif (my.length === 0) {\n  text += 'No encontré tareas.\\n\\n';\n} else {\n  my.slice(0,15).forEach((t,idx)=>{\n    const id = t.id_tarea || '';\n    const pri = t.prioridad ? ` (${t.prioridad})` : '';\n    const fecha = t.fecha_objetivo ? ` — ${t.fecha_objetivo}` : '';\n    text += `${idx+1}. ${id} ${t.titulo || '(sin título)'}${pri}${fecha}\\n`;\n  });\n  if (my.length > 15) text += `\\n...y ${my.length-15} más.\\n`;\n  text += '\\n';\n}\ntext += 'Menú Tareas:\\n1. Crear una nueva tarea\\n2. Consultar tus tareas\\n3. Actualizar una tarea\\n4. Borrar una tarea\\n5. Marcar una tarea como completada\\n9. Volver al menú principal';\nreturn [{json:{next_pantalla:'MENU_TAREAS', response_text:text, datos_parciales:'{}'}}];\n"
+      },
+      "name": "Fn: Formatear Tareas",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -672
+      ],
+      "id": "f33f804b-deac-4ed4-b00e-f3c789cb3906"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json[\"pantalla_actual\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "HABITO_CHECK_1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "LISTA_ITEM_PASO_1",
+              "output": "={{ 1 }}"
+            },
+            {
+              "value2": "LISTA_ITEM_PASO_2",
+              "output": "={{ 2 }}"
+            },
+            {
+              "value2": "LISTA_ITEM_PASO_3",
+              "output": "={{ 3 }}"
+            }
+          ]
+        }
+      },
+      "name": "Master Router5",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4752,
+        2272
+      ],
+      "id": "37db356f-075c-4264-9e01-44c73bcc03de"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "HÁBITOS!A:F",
+        "options": {}
+      },
+      "name": "GS: Get Habitos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        -112
+      ],
+      "id": "b2c17f95-fbc4-4be5-9b4a-c7cbb6ebd0f3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst rows = items.map(i=>i.json);\nrows.sort((a,b)=> (a.nombre||'').localeCompare(b.nombre||''));\nlet text = '🏃 *Tus hábitos*\\n\\n';\nif(rows.length===0){\n  text+='No encontré hábitos.\\n\\n';\n}else{\n  rows.slice(0,15).forEach((h,idx)=>{\n    text += `${idx+1}. ${h.id_habito || ''} ${h.nombre || '(sin nombre)'} — ${h.frecuencia || ''} a las ${h.hora_recordatorio || ''}\\n`;\n  });\n  if(rows.length>15) text += `\\n...y ${rows.length-15} más.\\n`;\n  text+='\\n';\n}\ntext += 'Menú Hábitos:\\n1. Crear un nuevo hábito\\n2. Consultar tus hábitos\\n3. Marcar cumplimiento (hoy)\\n4. Borrar un hábito\\n9. Volver al menú principal';\nreturn [{json:{next_pantalla:'MENU_HABITOS', response_text:text, datos_parciales:'{}'}}];\n"
+      },
+      "name": "Fn: Formatear Habitos",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        -112
+      ],
+      "id": "ba0be072-2741-4e69-977c-3b055069a0f6"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "HABITO_CHECK_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Perfecto ✅\n\nEscribe el *ID* del hábito que quieres marcar como cumplido hoy.\nEj: H-123\n\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Hab: Marcar cumplimiento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        80
+      ],
+      "id": "8a21de76-9d94-4f67-9bb3-95b24785f2fd"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_HABITOS"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'Cancelado ✅\\n\\nMenú Hábitos:\\n1. Crear un nuevo hábito\\n2. Consultar tus hábitos\\n3. Marcar cumplimiento (hoy)\\n4. Borrar un hábito\\n9. Volver al menú principal' : 'Registrado ✅\\n\\nMenú Hábitos:\\n1. Crear un nuevo hábito\\n2. Consultar tus hábitos\\n3. Marcar cumplimiento (hoy)\\n4. Borrar un hábito\\n9. Volver al menú principal' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify({ id_habito: $node[\"Init Variables\"].json.msg }) }}"
+            },
+            {
+              "name": "action_flag",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'NONE' : 'SAVE_HABITO_CHECK' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Hab: Guardar cumplimiento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        2144
+      ],
+      "id": "229d3c55-656e-44e8-894c-977f066244d7"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1386252b-ded0-43c0-a260-169e4295a507",
+              "leftValue": "={{$json.action_flag}}",
+              "rightValue": "SAVE_HABITO_CHECK",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        2144
+      ],
+      "id": "b1fedbae-0f60-4bfd-933c-db1fd2762c1b",
+      "name": "If: Save Habito Check"
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst user = $node[\"Init Variables\"].json.telegram_user;\nconst id_hab = JSON.parse($json.datos_parciales || '{}').id_habito;\nreturn [{\n  json: {\n    marca_tiempo: new Date().toISOString(),\n    usuario_de_telegram: user,\n    pantalla: 'HABITO_CHECK',\n    opción_elegida: id_hab,\n    resultado: 'CUMPLIDO'\n  }\n}];\n"
+      },
+      "name": "Map: Habito Check -> Registro",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        2288
+      ],
+      "id": "98f38b03-a9bd-4feb-bff1-c8be36461f58"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "REGISTROS!A:E",
+        "options": {}
+      },
+      "name": "GS: Save Registro",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        2288
+      ],
+      "id": "e9a5a365-0831-4918-8f53-f0277d009f93",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "LISTAS!A:D",
+        "options": {}
+      },
+      "name": "GS: Get Listas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        464
+      ],
+      "id": "24fd4927-6adf-414a-bcc6-ed0cc35cb778",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst rows = items.map(i=>i.json);\nrows.sort((a,b)=> (a.nombre_lista||'').localeCompare(b.nombre_lista||''));\nlet text='📋 *Tus listas*\\n\\n';\nif(rows.length===0){\n  text+='No encontré listas.\\n\\n';\n}else{\n  rows.slice(0,15).forEach((l,idx)=>{\n    text += `${idx+1}. ${l.id_lista || ''} ${l.nombre_lista || '(sin nombre)'} — ${l.tipo || ''}\\n`;\n  });\n  if(rows.length>15) text += `\\n...y ${rows.length-15} más.\\n`;\n  text+='\\n';\n}\ntext += 'Menú Listas:\\n1. Crear una nueva lista\\n2. Consultar tus listas\\n3. Borrar una lista\\n4. Añadir ítems a una lista\\n9. Volver al menú principal';\nreturn [{json:{next_pantalla:'MENU_LISTAS', response_text:text, datos_parciales:'{}'}}];\n"
+      },
+      "name": "Fn: Formatear Listas",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        464
+      ],
+      "id": "d8dc39c7-9df6-44e3-a3db-6c2e21774236"
+    },
+    {
+      "parameters": {
+        "functionCode": "\nreturn [{json:{\n  next_pantalla:'LISTA_ITEM_PASO_1',\n  datos_parciales:'{}',\n  response_text:'Para añadir un ítem, primero dime el *ID* de la lista.\\nEj: L-123\\n\\nTip: si no recuerdas el ID, escribe 2 para consultar tus listas.\\n\\n9. Cancelar'\n}}];\n"
+      },
+      "name": "Lista: Iniciar añadir ítems",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        656
+      ],
+      "id": "1053a1fd-c5ff-4c05-acff-d72261476bd8"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_LISTAS' : 'LISTA_ITEM_PASO_2' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'Cancelado ✅\\n\\nMenú Listas:\\n1. Crear una nueva lista\\n2. Consultar tus listas\\n3. Borrar una lista\\n4. Añadir ítems a una lista\\n9. Volver al menú principal' : 'Escribe el *nombre del ítem* (artículo):\\nEj: Leche deslactosada\\n\\n9. Cancelar' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify({ id_lista: $node[\"Init Variables\"].json.msg }) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "ListaItem: Seleccionar lista",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        2480
+      ],
+      "id": "1c25007c-18de-49ab-9dff-a05aac622557"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'MENU_LISTAS' : 'LISTA_ITEM_PASO_3' }}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ (() => {\n  const msg = ($node[\"Init Variables\"].json.msg || '').toString().trim();\n  if (msg === '9') {\n    return 'Cancelado ✅\\n\\nMenú Listas:\\n1. Crear una nueva lista\\n2. Consultar tus listas\\n3. Borrar una lista\\n4. Añadir ítems a una lista\\n9. Volver al menú principal';\n  }\n  const data = Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { articulo: msg });\n  return `Confirmemos ✅\\n\\n📋 Lista: ${data.id_lista}\\n🧾 Ítem: ${data.articulo}\\n\\n1. Guardar\\n2. Cancelar`;\n})() }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify(Object.assign(JSON.parse($node[\"Init Variables\"].json.datos_previos_str || '{}'), { articulo: $node[\"Init Variables\"].json.msg })) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "ListaItem: Nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        2672
+      ],
+      "id": "bd3d8c46-b2f9-4b8c-94ab-4cbb6e0ca526"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_LISTAS"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '1' ? 'Ítem guardado ✅\\n\\nMenú Listas:\\n1. Crear una nueva lista\\n2. Consultar tus listas\\n3. Borrar una lista\\n4. Añadir ítems a una lista\\n9. Volver al menú principal' : 'Cancelado ✅\\n\\nMenú Listas:\\n1. Crear una nueva lista\\n2. Consultar tus listas\\n3. Borrar una lista\\n4. Añadir ítems a una lista\\n9. Volver al menú principal' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.datos_previos_str || '{}' }}"
+            },
+            {
+              "name": "action_flag",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '1' ? 'SAVE_LISTA_ITEM' : 'NONE' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "ListaItem: Confirmación",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        2816
+      ],
+      "id": "cea6c66a-7f37-4acd-bc8f-5c2ab241f9c1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f8698352-ce60-496f-9869-dd0d71ca1cd3",
+              "leftValue": "={{$json.action_flag}}",
+              "rightValue": "SAVE_LISTA_ITEM",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        2816
+      ],
+      "id": "527c6b79-3338-4501-ab2a-9d6691f2a1dd",
+      "name": "If: Save Lista Item"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "id_item",
+              "value": "={{ 'I-' + Math.floor(Math.random()*100000) }}"
+            },
+            {
+              "name": "id_lista",
+              "value": "={{ JSON.parse($json.datos_parciales).id_lista }}"
+            },
+            {
+              "name": "artículo",
+              "value": "={{ JSON.parse($json.datos_parciales).articulo }}"
+            },
+            {
+              "name": "estado",
+              "value": "PENDIENTE"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json.next_pantalla}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json.response_text}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map: Lista Item",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        2960
+      ],
+      "id": "09880891-f8c4-469d-8aa1-8dff4036e629"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "append",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "LISTA_DE_ARTÍCULOS!A:D",
+        "options": {}
+      },
+      "name": "GS: Save Lista Item",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        2960
+      ],
+      "id": "80a33fdb-4f8e-442b-9866-148ff2bfde9b",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Reportes",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4832,
+        5088
+      ],
+      "id": "0955e021-4d4d-4820-9e88-ddbe57dcf70d"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "CITAS!A:I",
+        "options": {}
+      },
+      "name": "GS: Get Citas (Reportes)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4496,
+        4912
+      ],
+      "id": "f7fafcc8-2a8c-443d-ac0d-ed93ac8ca512",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qQVZFxRhISV4ohMf",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "TAREAS!A:G",
+        "options": {}
+      },
+      "name": "GS: Get Tareas (Reportes)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4512,
+        5088
+      ],
+      "id": "31533010-c56e-4750-8d38-cf62d7864188",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qQVZFxRhISV4ohMf",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "HÁBITOS!A:G",
+        "options": {}
+      },
+      "name": "GS: Get Habitos (Reportes)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        5248
+      ],
+      "id": "a58b6dc3-5f30-4614-8746-5b5d7850285e",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qQVZFxRhISV4ohMf",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "passThrough"
+      },
+      "name": "Merge Reportes 1",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        4976
+      ],
+      "id": "28540dc4-3693-4b9a-ac6b-45578753fd93"
+    },
+    {
+      "parameters": {
+        "mode": "passThrough"
+      },
+      "name": "Merge Reportes 2",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        4976
+      ],
+      "id": "2c2a8b77-d256-4327-923f-ff0b79b2045f"
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst citasRaw = $items(\"GS: Get Citas (Reportes)\").map(i => i.json);\nconst tareasRaw = $items(\"GS: Get Tareas (Reportes)\").map(i => i.json);\n\nconst normUser = (u) => (u ?? '').toString().trim();\nconst normEstado = (e) => (e ?? '').toString().trim().toUpperCase();\n\nconst citas = citasRaw.filter(c => normUser(c.creado_por) && normEstado(c.estado));\nconst tareas = tareasRaw.filter(t => normUser(t.creado_por) && normEstado(t.estado));\n\nconst usersSet = new Set();\ncitas.forEach(c => usersSet.add(normUser(c.creado_por)));\ntareas.forEach(t => usersSet.add(normUser(t.creado_por)));\n\nlet users = Array.from(usersSet).filter(Boolean).sort((a,b) => a.localeCompare(b));\n\nfunction initRow(u){\n  return {\n    telegram_user: u,\n    total_citas: 0,\n    citas_completadas: 0,\n    citas_canceladas: 0,\n    total_tareas: 0,\n    tareas_completadas: 0,\n    tareas_pendientes: 0,\n    interacciones: 0, \n  };\n}\n\nconst byUser = {};\nfor (const u of users) byUser[u] = initRow(u);\n\nfor (const c of citas){\n  const u = normUser(c.creado_por);\n  const est = normEstado(c.estado);\n  if (!byUser[u]) byUser[u] = initRow(u);\n\n  byUser[u].total_citas += 1;\n  if (est === \"COMPLETADA\") byUser[u].citas_completadas += 1;\n  if (est === \"CANCELADA\") byUser[u].citas_canceladas += 1;\n}\n\n\nfor (const t of tareas){\n  const u = normUser(t.creado_por);\n  const est = normEstado(t.estado);\n  if (!byUser[u]) byUser[u] = initRow(u);\n\n  byUser[u].total_tareas += 1;\n\n  if (est === \"COMPLETADA\" || est === \"HECHA\" || est === \"DONE\") {\n    byUser[u].tareas_completadas += 1;\n  } else {\n    byUser[u].tareas_pendientes += 1;\n  }\n}\n\n\nconst total_citas_registradas = citas.length;\nconst total_tareas_registradas = tareas.length;\nconst total_interacciones_bot = 0; \n\n\nlet usuario_mas_activo = \"-\";\nlet maxActividad = -1;\nfor (const u of users){\n  const actividad = (byUser[u].total_citas || 0) + (byUser[u].total_tareas || 0);\n  if (actividad > maxActividad){\n    maxActividad = actividad;\n    usuario_mas_activo = u;\n  }\n}\n\nlet text =\n`📊 *Reporte de productividad (AgendaBot)*\\n\\n` +\n`*Resumen general*\\n` +\n`- Usuario más activo: ${usuario_mas_activo}\\n` +\n`- Total citas registradas: ${total_citas_registradas}\\n` +\n`- Total tareas registradas: ${total_tareas_registradas}\\n` +\n`- Total interacciones con el bot: ${total_interacciones_bot}\\n\\n` +\n`*Detalle por usuario*\\n`;\n\nlet i = 1;\nfor (const u of users){\n  const row = byUser[u];\n  text +=\n`${i}) ${u}\\n` +\n`   - Citas: ${row.total_citas} (Completadas: ${row.citas_completadas} | Canceladas: ${row.citas_canceladas})\\n` +\n`   - Tareas: ${row.total_tareas} (Hechas: ${row.tareas_completadas} | Pendientes: ${row.tareas_pendientes})\\n` +\n`   - Interacciones: ${row.interacciones}\\n\\n`;\n  i += 1;\n}\n\ntext +=\n`¿Qué deseas hacer ahora?\\n` +\n`1. Volver al menú Reportes\\n` +\n`2. Volver al menú principal`;\n\n\nconst reporteJson = {\n  titulo: \"Reporte de productividad (AgendaBot)\",\n  generado_en: new Date().toISOString(),\n  resumen_general: {\n    usuario_mas_activo,\n    total_citas_registradas,\n    total_tareas_registradas,\n    total_interacciones_bot\n  },\n  usuarios: users.map(u => ({\n    telegram_user: u,\n    citas: {\n      total_citas: byUser[u].total_citas,\n      citas_completadas: byUser[u].citas_completadas,\n      citas_canceladas: byUser[u].citas_canceladas\n    },\n    tareas: {\n      total_tareas: byUser[u].total_tareas,\n      tareas_completadas: byUser[u].tareas_completadas,\n      tareas_pendientes: byUser[u].tareas_pendientes\n    },\n    interacciones: byUser[u].interacciones\n  })),\n  criterios: {\n    orden: \"alfabetico_por_telegram_user\",\n    incompletos: \"Se ignoran filas sin creado_por y filas sin estado en CITAS/TAREAS\",\n    interacciones: \"No se incluyen porque la hoja REGISTROS no está conectada en este flujo\"\n  }\n};\n\nreturn [{\n  json: {\n    next_pantalla: \"MENU_REPORTES\",\n    response_text: text,\n    datos_parciales: JSON.stringify(reporteJson)\n  }\n}];"
+      },
+      "name": "Fn: Generar Reporte",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        4976
+      ],
+      "id": "5a1e3212-cb53-4a68-b29f-b07ce0a83cd7"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Config",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        6800
+      ],
+      "id": "e939553c-9b30-4d95-bb8c-258e5582c016"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "CONFIG_PASO_1"
+            },
+            {
+              "name": "response_text",
+              "value": "Listo 🙂\n\n¿Cuál será tu nuevo nombre?\n\n9. Cancelar"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Config: Pedir nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        6848
+      ],
+      "id": "6d828073-2324-487d-a9db-5aac26cd2467"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_CONFIG"
+            },
+            {
+              "name": "response_text",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'Cancelado ✅\\n\\n⚙️ Configuración\\n\\n1. Cambiar mi nombre\\n9. Volver al menú principal' : 'Nombre actualizado ✅\\n\\n⚙️ Configuración\\n\\n1. Cambiar mi nombre\\n9. Volver al menú principal' }}"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? '{}' : JSON.stringify({ nombre: $node[\"Init Variables\"].json.msg }) }}"
+            },
+            {
+              "name": "action_flag",
+              "value": "={{ $node[\"Init Variables\"].json.msg === '9' ? 'NONE' : 'UPDATE_USER_NAME' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Config: Nuevo nombre",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        6256
+      ],
+      "id": "2b8d53c4-b6e9-4d65-9ae9-8726562520ac"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3d438727-505f-4efe-8b61-b7e4a2535539",
+              "leftValue": "={{$json.action_flag}}",
+              "rightValue": "UPDATE_USER_NAME",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        6256
+      ],
+      "id": "db0d7073-c517-4971-9c9b-803ea46b2a0a",
+      "name": "If: Update User Name"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "telegram_user",
+              "value": "={{ $node[\"Init Variables\"].json.telegram_user }}"
+            },
+            {
+              "name": "nombre",
+              "value": "={{ JSON.parse($json.datos_parciales).nombre }}"
+            },
+            {
+              "name": "rol",
+              "value": "user"
+            },
+            {
+              "name": "permitido",
+              "value": "TRUE"
+            },
+            {
+              "name": "next_pantalla",
+              "value": "={{$json.next_pantalla}}"
+            },
+            {
+              "name": "response_text",
+              "value": "={{$json.response_text}}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "name": "Map: User Update",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        6368
+      ],
+      "id": "518ace15-f79f-46aa-b9cb-1c037dfb134a"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "upsert",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "USERS!A:D",
+        "key": "telegram_user",
+        "options": {}
+      },
+      "name": "GS: Upsert User",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        6368
+      ],
+      "id": "9bda5fde-d335-4801-8d1c-8e1f30812b00",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Admin",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4528,
+        5728
+      ],
+      "id": "1de23b6d-197d-4fff-8607-ab6300d76064"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "90f9544b-e36b-4787-b9ff-53baad0da64d",
+              "leftValue": "={{ ($node[\"Check User Profile\"].json.rol || '').toString().toLowerCase() }}",
+              "rightValue": "admin",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        5824
+      ],
+      "id": "6653d42a-52d0-41b5-b0f1-4933f77829b1",
+      "name": "If: Es Admin"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "next_pantalla",
+              "value": "MENU_PRINCIPAL"
+            },
+            {
+              "name": "response_text",
+              "value": "Lo siento 🙏 Esta sección es solo para administradores.\n\nMenú principal:\n0. Ayuda\n1. Agenda (citas)\n2. Tareas\n3. Recordatorios\n4. Hábitos\n5. Listas\n6. Informes\n7. Configuración\n8. Administrador"
+            },
+            {
+              "name": "datos_parciales",
+              "value": "{}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Admin: No autorizado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        5792
+      ],
+      "id": "aaf51424-0fdc-44d6-81e7-c860817edeba"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "sheetId": "1FqbjpiGRedN_aL3UWz2_oplpoFldDKMT4zALdgi3IF0",
+        "range": "USERS!A:D",
+        "options": {}
+      },
+      "name": "GS: Get Users",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [
+        -4080,
+        5984
+      ],
+      "id": "b2e7f2fa-2402-4e5f-9c32-a45bf71936f1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "9S9Dl7lgIFPkg0Zh",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "\nconst rows = items.map(i=>i.json);\nconst total = rows.length;\nconst permitidos = rows.filter(r => (r.permitido||'').toString().toUpperCase() === 'TRUE').length;\n\nlet text = `👥 *Usuarios*\\n\\nTotal: ${total}\\nPermitidos: ${permitidos}\\n\\n`;\nrows.slice(0,10).forEach((u,idx)=>{\n  text += `${idx+1}. ${u.telegram_user || ''} — ${u.nombre || ''} (${u.rol || 'user'})\\n`;\n});\nif (rows.length>10) text += `\\n...y ${rows.length-10} más.\\n`;\ntext += `\\nAdministrador:\\n1. Ver resumen de usuarios\\n9. Volver al menú principal`;\nreturn [{json:{next_pantalla:'MENU_ADMIN', response_text:text, datos_parciales:'{}'}}];\n"
+      },
+      "name": "Admin: Formatear usuarios",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        -3856,
+        5984
+      ],
+      "id": "fd43902a-e021-47cf-95b1-b3a2cfa2c99d"
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"Init Variables\"].json[\"msg\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "1",
+              "output": "={{ 0 }}"
+            },
+            {
+              "value2": "9",
+              "output": "={{ 1 }}"
+            }
+          ]
+        }
+      },
+      "name": "Sw: Agenda",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [
+        -4304,
+        -1264
+      ],
+      "id": "8dc87053-9aa7-4048-9404-659804732cb6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "119368d4-c9f3-429c-a0c8-221e981acb97",
+              "leftValue": "={{ ($node[\"Init Variables\"].json.msg || '').toString().trim() }}",
+              "rightValue": "=^[0-8]$",
+              "operator": {
+                "type": "string",
+                "operation": "regex",
+                "name": "filter.operator.regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4304,
+        -2240
+      ],
+      "id": "36d0f4e8-6120-4f95-8f81-728c1753dca9",
+      "name": "If: Menu Principal válido"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Init Variables": {
+      "main": [
+        [
+          {
+            "node": "Master Router",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Master Router1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Master Router2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Master Router3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Master Router4",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Master Router5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Router": {
+      "main": [
+        [
+          {
+            "node": "P0: New User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P0: Save User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P1: Inicio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If: Menu Principal válido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P0: New User": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P0: Save User": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P1: Inicio": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: Menu P.": {
+      "main": [
+        [
+          {
+            "node": "P: Ayuda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ir a Agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ir a Tareas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ir a Recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Agenda": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Tareas": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Habitos": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Listas": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Otros": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Cita": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global Volver": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cita: Fecha": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cita: Hora": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cita: Nombre": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cita: Fin": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Tareas": {
+      "main": [
+        [
+          {
+            "node": "Start Tarea",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GS: Get Tareas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P: Opción inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Tarea": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarea: Titulo": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarea: Prioridad": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tarea: Fin": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Habitos": {
+      "main": [
+        [
+          {
+            "node": "Start Habito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GS: Get Habitos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hab: Marcar cumplimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Habito": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hab: Nombre": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hab: Freq": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hab: Fin": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Listas": {
+      "main": [
+        [
+          {
+            "node": "Start Lista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GS: Get Listas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Lista": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista: Nombre": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista: Fin": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Updates": {
+      "main": [
+        [
+          {
+            "node": "Format Fields",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Fields": {
+      "main": [
+        [
+          {
+            "node": "Update Session",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Router1": {
+      "main": [
+        [
+          {
+            "node": "Sw: Agenda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sw: Tareas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sw: Habitos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sw: Listas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Router2": {
+      "main": [
+        [
+          {
+            "node": "FechaInvalida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cita: Hora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cita: Nombre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cita: Motivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Router3": {
+      "main": [
+        [
+          {
+            "node": "Cita: Confirmacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cita: Fin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sw: Reportes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: User": {
+      "main": [
+        [
+          {
+            "node": "Save User",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Cita": {
+      "main": [
+        [
+          {
+            "node": "Save Cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Tarea": {
+      "main": [
+        [
+          {
+            "node": "Save Tarea",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Habito": {
+      "main": [
+        [
+          {
+            "node": "Save Habito",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Lista": {
+      "main": [
+        [
+          {
+            "node": "Save Lista",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Cita": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Map: Cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cita: Confirmacion": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FechaInvalida": {
+      "main": [
+        [
+          {
+            "node": "Cita: Fecha confirmacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cita: Fecha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cita: Fecha confirmacion": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Map: Tarea",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Map: Habito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Map: Lista",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Map: User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check User Profile": {
+      "main": [
+        [
+          {
+            "node": "Init Variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Session": {
+      "main": [
+        [
+          {
+            "node": "Check User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Main Otros": {
+      "main": [
+        [
+          {
+            "node": "P: Ayuda",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "Ir a Reportes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ir a Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P: Ayuda": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Reportes": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Configuración": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ir a Admin": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "P: Opción inválida": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Citas (Recordatorios)": {
+      "main": [
+        [
+          {
+            "node": "Fn: Formatear Recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fn: Formatear Recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Router4": {
+      "main": [
+        [
+          {
+            "node": "Sw: Recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If: Rec Fecha válida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If: Rec Hora válida",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rec: Nombre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Rec Fecha válida": {
+      "main": [
+        [
+          {
+            "node": "Rec: Hora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rec: Fecha inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rec: Fecha": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rec: Fecha inválida": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Rec Hora válida": {
+      "main": [
+        [
+          {
+            "node": "Rec: Hora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rec: Hora inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rec: Hora": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rec: Hora inválida": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rec: Nombre": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rec: Confirmación": {
+      "main": [
+        [
+          {
+            "node": "If: Save Recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Save Recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Map: Recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Save Cita",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Start Recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GS: Get Citas (Recordatorios)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P: Opción inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Tareas": {
+      "main": [
+        [
+          {
+            "node": "Fn: Formatear Tareas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fn: Formatear Tareas": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Habitos": {
+      "main": [
+        [
+          {
+            "node": "Fn: Formatear Habitos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fn: Formatear Habitos": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Habito Check -> Registro": {
+      "main": [
+        [
+          {
+            "node": "GS: Save Registro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Save Registro": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hab: Marcar cumplimiento": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Router5": {
+      "main": [
+        [
+          {
+            "node": "Hab: Guardar cumplimiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ListaItem: Seleccionar lista",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ListaItem: Nombre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ListaItem: Confirmación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hab: Guardar cumplimiento": {
+      "main": [
+        [
+          {
+            "node": "If: Save Habito Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Save Habito Check": {
+      "main": [
+        [
+          {
+            "node": "Map: Habito Check -> Registro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Listas": {
+      "main": [
+        [
+          {
+            "node": "Fn: Formatear Listas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fn: Formatear Listas": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista: Iniciar añadir ítems": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListaItem: Seleccionar lista": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListaItem: Nombre": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListaItem: Confirmación": {
+      "main": [
+        [
+          {
+            "node": "If: Save Lista Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Save Lista Item": {
+      "main": [
+        [
+          {
+            "node": "Map: Lista Item",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: Lista Item": {
+      "main": [
+        [
+          {
+            "node": "GS: Save Lista Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Save Lista Item": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Reportes": {
+      "main": [
+        [
+          {
+            "node": "GS: Get Citas (Reportes)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS: Get Tareas (Reportes)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GS: Get Habitos (Reportes)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P: Opción inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Citas (Reportes)": {
+      "main": [
+        [
+          {
+            "node": "Merge Reportes 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Tareas (Reportes)": {
+      "main": [
+        [
+          {
+            "node": "Merge Reportes 1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Reportes 1": {
+      "main": [
+        [
+          {
+            "node": "Merge Reportes 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Habitos (Reportes)": {
+      "main": [
+        [
+          {
+            "node": "Merge Reportes 2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Reportes 2": {
+      "main": [
+        [
+          {
+            "node": "Fn: Generar Reporte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fn: Generar Reporte": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Config": {
+      "main": [
+        [
+          {
+            "node": "Config: Pedir nombre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P: Opción inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config: Pedir nombre": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config: Nuevo nombre": {
+      "main": [
+        [
+          {
+            "node": "If: Update User Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Update User Name": {
+      "main": [
+        [
+          {
+            "node": "Map: User Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map: User Update": {
+      "main": [
+        [
+          {
+            "node": "GS: Upsert User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Upsert User": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GS: Get Users": {
+      "main": [
+        [
+          {
+            "node": "Admin: Formatear usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Admin: Formatear usuarios": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Admin": {
+      "main": [
+        [
+          {
+            "node": "If: Es Admin",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P: Opción inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Es Admin": {
+      "main": [
+        [
+          {
+            "node": "GS: Get Users",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Admin: No autorizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Admin: No autorizado": {
+      "main": [
+        [
+          {
+            "node": "Merge Updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sw: Agenda": {
+      "main": [
+        [
+          {
+            "node": "Start Cita",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Global Volver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If: Menu Principal válido": {
+      "main": [
+        [
+          {
+            "node": "Switch: Menu P.",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sw: Main Otros",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "P: Opción inválida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "18187fca-1685-4bd8-869d-756384906961",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "14e68ec610d3af633167debda966a53cc1d0f5ab480e3d4e4f72ae4a37620dfa"
+  },
+  "id": "0HuAbUkyl8dOzYJxx--V6",
+  "tags": []
+}
